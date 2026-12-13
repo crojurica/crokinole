@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import Tekst from '../../components/Tekst.astro';
 
-// Bodovi lige po plasmanu na večeri: 50-47-45-43-41-40, zatim -1 po mjestu, najmanje 20.
+// Bodovi lige po plasmanu u kolu: 50-47-45-43-41-40, zatim -1 po mjestu, najmanje 20.
 const bodovi = Array.from({ length: 12 }, (_, i) => {
   const prvih = [50, 47, 45, 43, 41, 40];
   return { mjesto: i + 1, bodovi: i < prvih.length ? prvih[i] : Math.max(20, 40 - (i - 5)) };
@@ -33,18 +33,18 @@ const bodovi = Array.from({ length: 12 }, (_, i) => {
 
     <section id="poredak">
       <h2>Poredak</h2>
-      <Tekst opis="Ovdje dolazi tablica poretka nakon prve liga večeri" redova={2} />
+      <Tekst opis="Ovdje dolazi tablica poretka nakon prvog kola" redova={2} />
     </section>
 
     <div class="prose">
-      <h2>Liga večer</h2>
-      <Tekst opis="Kako izgleda liga večer: učestalost, format prema broju igrača (do 13 / 14–18 / 19+), trajanje igre" redova={5} />
+      <h2>Kolo lige</h2>
+      <Tekst opis="Kako izgleda kolo lige: učestalost, format prema broju igrača (do 13 / 14–18 / 19+), trajanje igre" redova={5} />
 
       <h3>Izjednačeni rezultati</h3>
       <Tekst opis="Kako se rješavaju izjednačenja (round robin / švicarski, shoot-out)" redova={2} />
 
       <h2>Bodovi za ligu</h2>
-      <Tekst opis="Bodovi ovise samo o plasmanu; u poredak ulazi 18 najboljih večeri" redova={2} />
+      <Tekst opis="Bodovi ovise samo o plasmanu; u poredak ulazi 18 najboljih kola" redova={2} />
     </div>
 
     <ol class="points" aria-label="Bodovi po plasmanu">
@@ -56,7 +56,7 @@ const bodovi = Array.from({ length: 12 }, (_, i) => {
 
     <div class="prose">
       <h2>Parovi</h2>
-      <Tekst opis="Večeri u parovima (5 večeri, zaseban poredak)" redova={1} />
+      <Tekst opis="Kola u parovima (5 kola, zaseban poredak)" redova={1} />
 
       <h2>Masters</h2>
       <Tekst opis="Tko se kvalificira i kako se igra Masters" redova={3} />

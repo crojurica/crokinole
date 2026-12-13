@@ -15,7 +15,7 @@ export const kalendar: Dogadaj[] = [
     datum: '2027-01-11',
     naziv: 'Početak Lige 2027',
     vrsta: 'liga',
-    opis: 'Prva liga večer sezone. Liga se igra jednom tjedno; dan u tjednu i mjesto još se dogovaraju.',
+    opis: 'Prvo kolo sezone. Liga se igra jednom tjedno; dan u tjednu i mjesto još se dogovaraju.',
   },
   {
     datum: '2027-07-19',

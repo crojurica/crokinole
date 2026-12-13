@@ -26,11 +26,11 @@ npm run build    # gotova stranica u mapi dist/
 
 ## Kako dodati vijest
 
-U `src/content/vijesti/` napravi novu datoteku, npr. `2027-01-12-prva-vecer.md`:
+U `src/content/vijesti/` napravi novu datoteku, npr. `2027-01-12-prvo-kolo.md`:
 
 ```markdown
 ---
-naslov: Prva liga večer je iza nas
+naslov: Prvo kolo je iza nas
 datum: 2027-01-12
 sazetak: Jedna rečenica koja se prikazuje na naslovnici i u popisu vijesti.
 ---

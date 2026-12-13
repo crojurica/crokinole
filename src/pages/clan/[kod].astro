@@ -4,7 +4,6 @@
 import Base from '../../layouts/Base.astro';
 import { ucitajProfile, primjerPodaci, NAJBOLJIH, type Profil } from '../../lib/liga';
 import { formatDatum } from '../../data/kalendar';
-import { site } from '../../data/site';
 
 export function getStaticPaths() {
   return ucitajProfile().map((p) => ({ params: { kod: p.kod }, props: { p } }));
@@ -17,7 +16,6 @@ const doMastersa = Math.max(0, p.mastersPrag - p.veceri);
 const mastersPostotak = Math.min(100, Math.round((p.veceri / p.mastersPrag) * 100));
 const pobjeda = (n: number) => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'pobjede' : 'pobjeda');
 const dec = (n: number, d = 2) => n.toFixed(d).replace('.', ',');
-const azurirano = formatDatum(new Date());
 const kratko = (iso: string) => `${+iso.slice(8, 10)}. ${+iso.slice(5, 7)}. ${iso.slice(0, 4)}.`;
 const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); // 20 → 6 %, 50 → 100 %
 ---
@@ -31,8 +29,8 @@ const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); 
   <div class="container page-body">
     {p.veceri === 0 ? (
       <div class="card prazno">
-        <h2>Još nema odigranih večeri</h2>
-        <p>Statistika će se pojaviti ovdje nakon tvoje prve liga večeri.</p>
+        <h2>Još nema odigranih kola</h2>
+        <p>Statistika će se pojaviti ovdje nakon tvog prvog kola lige.</p>
       </div>
     ) : (
       <>
@@ -45,10 +43,10 @@ const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); 
           <div class="kartica">
             <p class="label">Bodovi lige</p>
             <p class="veliko">{p.bodoviLige18}</p>
-            <p class="sitno">{NAJBOLJIH} najboljih večeri{p.bodoviLigeSve !== p.bodoviLige18 && ` · ukupno ${p.bodoviLigeSve}`}</p>
+            <p class="sitno">{NAJBOLJIH} najboljih kola{p.bodoviLigeSve !== p.bodoviLige18 && ` · ukupno ${p.bodoviLigeSve}`}</p>
           </div>
           <div class="kartica">
-            <p class="label">Večeri</p>
+            <p class="label">Kola</p>
             <p class="veliko">{p.veceri}</p>
             <p class="sitno">{p.pobjedeVeceri} {pobjeda(p.pobjedeVeceri)} · {p.postolja} na postolju</p>
           </div>
@@ -63,8 +61,8 @@ const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); 
           <div class="masters-tekst">
             <strong>Masters</strong>
             {p.mastersUvjet
-              ? <span>Uvjet je ispunjen: odigrano {p.veceri} pojedinačnih večeri.</span>
-              : <span>Još {doMastersa} {doMastersa === 1 ? 'večer' : 'večeri'} do uvjeta od {p.mastersPrag} pojedinačnih večeri.</span>}
+              ? <span>Uvjet je ispunjen: odigrano {p.veceri} pojedinačnih kola.</span>
+              : <span>Još {doMastersa} {doMastersa === 1 ? 'kolo' : 'kola'} do uvjeta od {p.mastersPrag} pojedinačnih kola.</span>}
           </div>
           <div class="traka" role="progressbar" aria-valuemin={0} aria-valuemax={p.mastersPrag} aria-valuenow={Math.min(p.veceri, p.mastersPrag)}>
             <span style={`width:${mastersPostotak}%`}></span>
@@ -82,7 +80,7 @@ const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); 
           <div><dt>Dvadesetice po igri</dt><dd>{dec(p.dvadeseticePoIgri)}</dd></div>
         </dl>
 
-        <h2>Bodovi po večerima</h2>
+        <h2>Bodovi po kolima</h2>
         <div class="stupci" aria-hidden="true">
           {pojedinacne.map((v) => (
             <div class={`stupac${v.uNajboljih18 ? '' : ' van'}${v.mjesto === 1 ? ' prvi' : ''}`} title={`${formatDatum(v.datum)}: ${v.mjesto}. mjesto, ${v.bodoviLige} bodova`}>
@@ -93,7 +91,7 @@ const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); 
           ))}
         </div>
 
-        <h2>Povijest večeri</h2>
+        <h2>Rezultati po kolima</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -116,13 +114,13 @@ const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); 
             </tbody>
           </table>
         </div>
-        <p class="napomena">Bodovi = bodovi lige za plasman. P · N · I = pobjede, neriješene i izgubljene igre. Blijedi redovi ne ulaze u zbroj {NAJBOLJIH} najboljih večeri.</p>
+        <p class="napomena">Bodovi = bodovi lige za plasman. P · N · I = pobjede, neriješene i izgubljene igre. Blijedi redovi ne ulaze u zbroj {NAJBOLJIH} najboljih kola.</p>
 
         {p.paroviVeceri > 0 && (
           <>
             <h2>Parovi</h2>
             <dl class="statistika">
-              <div><dt>Večeri u parovima</dt><dd>{p.paroviVeceri}</dd></div>
+              <div><dt>Kola u parovima</dt><dd>{p.paroviVeceri}</dd></div>
               <div><dt>Pobjede</dt><dd>{p.paroviPobjede}</dd></div>
               <div><dt>Bodovi lige parova</dt><dd>{p.paroviBodovi}</dd></div>
             </dl>
@@ -136,13 +134,6 @@ const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); 
       </>
     )}
 
-    <aside class="privatno">
-      <p>
-        <strong>Ovaj profil vidi samo onaj tko ima link.</strong> Nije povezan nigdje na stranici i tražilice ga ne prikazuju.
-        Podaci su iz službene evidencije Lige 2027, ažurirano {azurirano}
-      </p>
-      <p>Želiš novi link, ispravak ili brisanje profila? Javi se na <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
-    </aside>
   </div>
 </Base>
 
@@ -205,9 +196,4 @@ const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); 
   .parovi { color: var(--ink-muted); }
 
   .prazno h2 { margin-top: 0; }
-  .privatno {
-    margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--hairline);
-    font-size: 14px; color: var(--ink-muted); max-width: 70ch;
-  }
-  .privatno strong { color: var(--ink); }
 </style>
