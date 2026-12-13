@@ -1,0 +1,213 @@
+---
+// Profil člana. Dostupan samo preko tajnog linka /clan/<kod>/:
+// nigdje se ne povezuje, nije u popisima ni u karti stranice, a tražilicama je zabranjeno indeksiranje.
+import Base from '../../layouts/Base.astro';
+import { ucitajProfile, primjerPodaci, NAJBOLJIH, type Profil } from '../../lib/liga';
+import { formatDatum } from '../../data/kalendar';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return ucitajProfile().map((p) => ({ params: { kod: p.kod }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: Profil };
+const pojedinacne = p.povijest.filter((v) => v.tip === 'Singles');
+const parovi = p.povijest.filter((v) => v.tip !== 'Singles');
+const doMastersa = Math.max(0, p.mastersPrag - p.veceri);
+const mastersPostotak = Math.min(100, Math.round((p.veceri / p.mastersPrag) * 100));
+const pobjeda = (n: number) => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'pobjede' : 'pobjeda');
+const dec = (n: number, d = 2) => n.toFixed(d).replace('.', ',');
+const azurirano = formatDatum(new Date());
+const kratko = (iso: string) => `${+iso.slice(8, 10)}. ${+iso.slice(5, 7)}. ${iso.slice(0, 4)}.`;
+const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); // 20 → 6 %, 50 → 100 %
+---
+<Base title={p.ime} skriveno>
+  <div class="container page-head">
+    <p class="label">Profil člana · Liga 2027</p>
+    <h1>{p.ime}</h1>
+    {primjerPodaci && <p class="primjer">Primjer s izmišljenim podacima.</p>}
+  </div>
+
+  <div class="container page-body">
+    {p.veceri === 0 ? (
+      <div class="card prazno">
+        <h2>Još nema odigranih večeri</h2>
+        <p>Statistika će se pojaviti ovdje nakon tvoje prve liga večeri.</p>
+      </div>
+    ) : (
+      <>
+        <section class="glavno" aria-label="Sažetak sezone">
+          <div class="kartica rang">
+            <p class="label">Poredak</p>
+            <p class="veliko">{p.poredak ? `${p.poredak}.` : '—'}</p>
+            <p class="sitno">od {p.brojIgraca} igrača</p>
+          </div>
+          <div class="kartica">
+            <p class="label">Bodovi lige</p>
+            <p class="veliko">{p.bodoviLige18}</p>
+            <p class="sitno">{NAJBOLJIH} najboljih večeri{p.bodoviLigeSve !== p.bodoviLige18 && ` · ukupno ${p.bodoviLigeSve}`}</p>
+          </div>
+          <div class="kartica">
+            <p class="label">Večeri</p>
+            <p class="veliko">{p.veceri}</p>
+            <p class="sitno">{p.pobjedeVeceri} {pobjeda(p.pobjedeVeceri)} · {p.postolja} na postolju</p>
+          </div>
+          <div class="kartica">
+            <p class="label">Plasman</p>
+            <p class="veliko">{p.najboljeMjesto ? `${p.najboljeMjesto}.` : '—'}</p>
+            <p class="sitno">najbolji · prosjek {p.prosjecnoMjesto ? dec(p.prosjecnoMjesto, 1) : '—'}</p>
+          </div>
+        </section>
+
+        <section class="masters" aria-label="Uvjet za Masters">
+          <div class="masters-tekst">
+            <strong>Masters</strong>
+            {p.mastersUvjet
+              ? <span>Uvjet je ispunjen: odigrano {p.veceri} pojedinačnih večeri.</span>
+              : <span>Još {doMastersa} {doMastersa === 1 ? 'večer' : 'večeri'} do uvjeta od {p.mastersPrag} pojedinačnih večeri.</span>}
+          </div>
+          <div class="traka" role="progressbar" aria-valuemin={0} aria-valuemax={p.mastersPrag} aria-valuenow={Math.min(p.veceri, p.mastersPrag)}>
+            <span style={`width:${mastersPostotak}%`}></span>
+          </div>
+          <span class="traka-broj">{Math.min(p.veceri, p.mastersPrag)} / {p.mastersPrag}</span>
+        </section>
+
+        <h2>Igre</h2>
+        <dl class="statistika">
+          <div><dt>Igre</dt><dd>{p.igre}</dd></div>
+          <div><dt>Pobjede · neriješeno · porazi</dt><dd>{p.pobjede} · {p.nerijeseno} · {p.porazi}</dd></div>
+          <div><dt>Postotak pobjeda</dt><dd>{Math.round(p.postotakPobjeda)} %</dd></div>
+          <div><dt>Bodovi po igri</dt><dd>{dec(p.bodoviPoIgri)}</dd></div>
+          <div><dt>Dvadesetice</dt><dd class="crveno">{p.dvadesetice}</dd></div>
+          <div><dt>Dvadesetice po igri</dt><dd>{dec(p.dvadeseticePoIgri)}</dd></div>
+        </dl>
+
+        <h2>Bodovi po večerima</h2>
+        <div class="stupci" aria-hidden="true">
+          {pojedinacne.map((v) => (
+            <div class={`stupac${v.uNajboljih18 ? '' : ' van'}${v.mjesto === 1 ? ' prvi' : ''}`} title={`${formatDatum(v.datum)}: ${v.mjesto}. mjesto, ${v.bodoviLige} bodova`}>
+              <span class="stupac-broj">{v.bodoviLige}</span>
+              <span class="stupac-traka" style={`height:${visina(v.bodoviLige)}%`}></span>
+              <span class="stupac-datum">{v.datum.slice(8, 10)}.{v.datum.slice(5, 7)}.</span>
+            </div>
+          ))}
+        </div>
+
+        <h2>Povijest večeri</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th><th class="num">Mjesto</th><th class="num">Bodovi</th>
+                <th class="num">P · N · I</th><th class="num sporedno">Bodovi u igrama</th><th class="num">20</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...pojedinacne].reverse().map((v) => (
+                <tr class={v.uNajboljih18 ? '' : 'van'}>
+                  <td class="datum">{kratko(v.datum)}</td>
+                  <td class="num"><strong>{v.mjesto}.</strong></td>
+                  <td class="num">{v.bodoviLige}</td>
+                  <td class="num">{v.pobjede} · {v.nerijeseno} · {v.porazi}</td>
+                  <td class="num sporedno">{v.bodovi}</td>
+                  <td class="num">{v.dvadesetice}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="napomena">Bodovi = bodovi lige za plasman. P · N · I = pobjede, neriješene i izgubljene igre. Blijedi redovi ne ulaze u zbroj {NAJBOLJIH} najboljih večeri.</p>
+
+        {p.paroviVeceri > 0 && (
+          <>
+            <h2>Parovi</h2>
+            <dl class="statistika">
+              <div><dt>Večeri u parovima</dt><dd>{p.paroviVeceri}</dd></div>
+              <div><dt>Pobjede</dt><dd>{p.paroviPobjede}</dd></div>
+              <div><dt>Bodovi lige parova</dt><dd>{p.paroviBodovi}</dd></div>
+            </dl>
+            {parovi.length > 0 && (
+              <ul class="parovi">
+                {parovi.map((v) => <li>{formatDatum(v.datum)}: {v.mjesto}. mjesto, {v.bodoviLige} bodova</li>)}
+              </ul>
+            )}
+          </>
+        )}
+      </>
+    )}
+
+    <aside class="privatno">
+      <p>
+        <strong>Ovaj profil vidi samo onaj tko ima link.</strong> Nije povezan nigdje na stranici i tražilice ga ne prikazuju.
+        Podaci su iz službene evidencije Lige 2027, ažurirano {azurirano}
+      </p>
+      <p>Želiš novi link, ispravak ili brisanje profila? Javi se na <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .primjer {
+    display: inline-block; background: var(--maple); padding: 4px 10px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; margin: 0;
+  }
+  .glavno { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+  .kartica { background: var(--surface-200); border-radius: var(--radius-md); padding: var(--space-4) var(--space-6); }
+  .kartica .label { margin: 0 0 var(--space-2); }
+  .veliko { font-size: clamp(32px, 4vw, 44px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin: 0 0 var(--space-2); font-variant-numeric: tabular-nums; }
+  .sitno { font-size: 14px; color: var(--ink-muted); margin: 0; }
+  .rang { background: var(--maple); box-shadow: inset 0 -4px 0 var(--red-20); }
+  .rang .label, .rang .sitno { color: var(--ink); }
+  @media (max-width: 760px) { .glavno { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .masters {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 280px) auto; gap: var(--space-4);
+    align-items: center; margin-top: var(--space-4); padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--hairline); border-radius: var(--radius-md);
+  }
+  .masters-tekst { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .masters-tekst span { color: var(--ink-muted); }
+  .traka { height: 10px; background: var(--surface-200); border-radius: var(--radius-full); overflow: hidden; }
+  .traka span { display: block; height: 100%; background: var(--walnut); border-radius: var(--radius-full); }
+  .traka-broj { font-weight: 800; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { .masters { grid-template-columns: minmax(0, 1fr) auto; } .masters-tekst { grid-column: 1 / -1; } }
+
+  .statistika {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-6); margin: 0;
+  }
+  .statistika div { padding: var(--space-4) 0; border-top: 1px solid var(--hairline); }
+  .statistika dt { font-size: 14px; color: var(--ink-muted); }
+  .statistika dd { margin: var(--space-1) 0 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .crveno { color: var(--red-20); }
+  @media (max-width: 640px) { .statistika { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .stupci {
+    display: flex; align-items: flex-end; gap: var(--space-2); height: 200px;
+    padding: var(--space-4); background: var(--surface-200); border-radius: var(--radius-md); overflow-x: auto;
+  }
+  .stupac { flex: 1 0 34px; max-width: 64px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+  .stupac-traka { width: 100%; background: var(--walnut); border-radius: 4px 4px 0 0; min-height: 4px; }
+  .stupac.prvi .stupac-traka { background: var(--red-20); }
+  .stupac.van .stupac-traka { background: var(--hairline); }
+  .stupac-broj { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stupac-datum { font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
+
+  .num { text-align: right; white-space: nowrap; }
+  tr.van td { color: var(--ink-muted); }
+  .datum { white-space: nowrap; }
+  @media (max-width: 560px) {
+    .table-wrap table { font-size: 14px; }
+    .table-wrap th, .table-wrap td { padding: 8px 6px; }
+    .table-wrap th { letter-spacing: 0.05em; }
+    .sporedno { display: none; }
+  }
+  .napomena { font-size: 14px; color: var(--ink-muted); margin-top: var(--space-2); }
+  .parovi { color: var(--ink-muted); }
+
+  .prazno h2 { margin-top: 0; }
+  .privatno {
+    margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--hairline);
+    font-size: 14px; color: var(--ink-muted); max-width: 70ch;
+  }
+  .privatno strong { color: var(--ink); }
+</style>

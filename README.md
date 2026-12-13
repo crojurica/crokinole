@@ -47,3 +47,33 @@ Boje, font i logotipi preuzeti su iz sustava dizajna „Crokinole Hrvatska“. L
 ## Objava
 
 Objava na Hetzner bit će dodana kad se zakupi domena crokinole.hr.
+
+## Profili članova
+
+Svaki član ima profil s imenom i statistikom lige na adresi `crokinole.hr/clan/<tajni-kod>/`.
+Profil nije povezan nigdje na stranici, nije u popisima ni u karti stranice, a tražilicama je zabranjeno indeksiranje
+(`noindex`) i adresa se ne šalje drugim stranicama (`no-referrer`). Vidi ga samo onaj tko ima link.
+
+> **Važno:** stvarni podaci članova (`podaci/clanovi.csv`, `podaci/liga-2027/`) smiju se dodati u repozitorij
+> tek kad je repozitorij **privatan**. U javnom repozitoriju svatko bi mogao pročitati sve kodove.
+
+**Podaci**
+
+| Datoteka | Odakle |
+|---|---|
+| `podaci/clanovi.csv` | popis članova i njihovih kodova (vodi ga skripta ispod) |
+| `podaci/liga-2027/player-stats.csv` | tracker lige → kartica *Player stats* → Datoteka → Preuzmi → CSV |
+| `podaci/liga-2027/night-results.csv` | tracker lige → kartica *Night results* → Datoteka → Preuzmi → CSV |
+
+Dok tih datoteka nema, stranica koristi izmišljene primjere iz `podaci/primjer/`.
+
+**Kodovi**
+
+```bash
+npm run clan -- novi "Ime Prezime"      # novi član + kod (ime točno kao u trackeru)
+npm run clan -- novi-kod "Ime Prezime"  # ako je link procurio: novi kod, stari prestaje raditi
+npm run clan -- makni "Ime Prezime"     # brisanje profila
+npm run clan -- popis                   # svi linkovi za slanje članovima
+```
+
+Kod objave na server treba uključiti i zaglavlje `X-Robots-Tag: noindex` za `/clan/` i isključiti popis direktorija.
