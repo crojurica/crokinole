@@ -31,5 +31,12 @@ const sirine = [100, 94, 97, 88, 92, 70];
   .tekst-opis { margin: 0 0 var(--space-xs); font-size: var(--step--1); color: var(--ink-2); }
   .tekst-redovi { display: grid; gap: var(--space-2xs); }
   .tekst-redovi i { display: block; height: 8px; border-radius: 4px; background: var(--surface); }
-  .tekst-inline { color: var(--ink-2); background: var(--surface); padding: 0 0.15em; border-radius: 2px; }
+  .tekst-inline {
+    color: var(--ink-2); background: var(--surface); padding: 0 0.15em; border-radius: 2px;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  /* u velikim naslovima pozadina bi prekrila slova iz retka iznad: samo sivi tekst */
+  :global(h1) .tekst-inline, :global(h2) .tekst-inline, :global(blockquote) .tekst-inline {
+    background: none; padding: 0;
+  }
 </style>
