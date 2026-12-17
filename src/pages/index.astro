@@ -1,141 +1,170 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCollection } from 'astro:content';
 import Tekst from '../components/Tekst.astro';
+import PlocaOsnova from '../components/PlocaOsnova.astro';
+import Disk from '../components/Disk.astro';
+import { getCollection } from 'astro:content';
 import { kalendar, formatDatum, vrsteDogadaja } from '../data/kalendar';
 
 const danas = new Date().toISOString().slice(0, 10);
-const nadolazeci = kalendar.filter((d) => (d.doDatuma ?? d.datum) >= danas).slice(0, 3);
+const nadolazeci = kalendar.filter((d) => (d.doDatuma ?? d.datum) >= danas);
+const sljedeci = nadolazeci[0];
+const ostali = nadolazeci.slice(1, 4);
 
 const vijesti = (await getCollection('vijesti', ({ data }) => !data.skica))
   .sort((a, b) => b.data.datum.valueOf() - a.data.datum.valueOf())
   .slice(0, 3);
+
+const dan = (iso: string) => {
+  const d = new Date(iso + 'T12:00:00');
+  return `${d.getDate()}. ${d.getMonth() + 1}.`;
+};
 ---
 <Base>
   <section class="hero">
-    <div class="container hero-inner">
+    <div class="wrap hero-grid">
       <div class="hero-text">
-        <p class="label">Udruga u osnivanju</p>
         <h1 class="display"><Tekst inline opis="Glavna poruka, jedna kratka rečenica" /></h1>
-        <Tekst opis="Uvod: tko smo i zašto bi netko došao igrati (2–3 rečenice)" redova={3} />
-        <p class="more"><a href="/o-nama/">Kako je počelo →</a></p>
+        <Tekst opis="Uvod: tko smo i zašto bi netko došao igrati (2 do 3 rečenice)" redova={3} />
         <div class="actions">
-          <a class="btn" href="/liga/">Liga 2027</a>
-          <a class="btn btn-ghost" href="/pravila/">Kako se igra?</a>
+          <a class="button" href="/liga/">Igraj u Ligi 2027</a>
+          <a class="arrow-link" href="/pravila/">Kako se igra</a>
         </div>
       </div>
-      <div class="hero-mark" aria-hidden="true">
-        <img src="/img/csh-znak.svg" alt="" width="200" height="200" />
+      <div class="hero-board" aria-hidden="true">
+        <svg viewBox="-165 -165 330 330">
+          <PlocaOsnova />
+          <Disk x={-58} y={-22} boja="protivnik" />
+          <Disk x={34} y={-70} boja="protivnik" />
+          <Disk x={-24} y={64} boja="ti" />
+          <g class="glide"><Disk x={0} y={0} boja="ti" /></g>
+        </svg>
       </div>
     </div>
   </section>
 
-  <section class="container section">
-    <div class="grid">
-      <a class="card link-card" href="/liga/">
-        <p class="label">Natjecanje</p>
-        <h2>Liga 2027</h2>
-        <p><Tekst inline opis="1 rečenica o ligi" /></p>
-      </a>
-      <a class="card link-card" href="/pravila/">
-        <p class="label">Za početnike</p>
-        <h2>Pravila igre</h2>
-        <p><Tekst inline opis="1 rečenica o pravilima" /></p>
-      </a>
-      <a class="card link-card" href="/kontakt/">
-        <p class="label">Pridruži se</p>
-        <h2>Učlani se</h2>
-        <p><Tekst inline opis="1 rečenica o učlanjenju" /></p>
-      </a>
-    </div>
+  {sljedeci && (
+    <section class="wrap next" aria-label="Sljedeći događaj">
+      <div class="next-grid">
+        <p class="next-date figure">{dan(sljedeci.datum)}</p>
+        <div>
+          <h2>{sljedeci.naziv}</h2>
+          {sljedeci.opis && <p class="muted next-opis">{sljedeci.opis}</p>}
+          <a class="arrow-link" href="/kalendar/">Cijeli kalendar</a>
+        </div>
+      </div>
+      {ostali.length > 0 && (
+        <ul class="later">
+          {ostali.map((d) => (
+            <li>
+              <span class="later-date">{formatDatum(d.datum)}</span>
+              <span>{d.naziv}</span>
+              <span class="muted small">{vrsteDogadaja[d.vrsta]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
+
+  <section class="wrap index" aria-label="Stranice">
+    <a class="index-row" href="/liga/">
+      <span class="index-title">Liga 2027</span>
+      <span class="index-desc"><Tekst inline opis="1 rečenica o ligi" /></span>
+    </a>
+    <a class="index-row" href="/pravila/">
+      <span class="index-title">Pravila igre</span>
+      <span class="index-desc"><Tekst inline opis="1 rečenica o pravilima" /></span>
+    </a>
+    <a class="index-row" href="/kontakt/">
+      <span class="index-title">Učlani se</span>
+      <span class="index-desc"><Tekst inline opis="1 rečenica o učlanjenju" /></span>
+    </a>
   </section>
 
-  <section class="container section two-col">
-    <div>
-      <div class="section-head">
-        <h2>Nadolazeće</h2>
-        <a href="/kalendar/">Cijeli kalendar</a>
-      </div>
-      <ul class="events">
-        {nadolazeci.map((d) => (
-          <li>
-            <span class="event-date">{formatDatum(d.datum)}</span>
-            <span class="event-name">{d.naziv}</span>
-            <span class="tag">{vrsteDogadaja[d.vrsta]}</span>
-          </li>
-        ))}
-      </ul>
+  <section class="wrap news">
+    <div class="news-head">
+      <h2>Vijesti</h2>
+      <a class="arrow-link" href="/vijesti/">Sve vijesti</a>
     </div>
-    <div>
-      <div class="section-head">
-        <h2>Vijesti</h2>
-        <a href="/vijesti/">Sve vijesti</a>
-      </div>
-      <ul class="news">
-        {vijesti.map((v) => (
-          <li>
-            <time datetime={v.data.datum.toISOString()}>{formatDatum(v.data.datum)}</time>
-            <a href={`/vijesti/${v.id}/`}>{v.data.naslov}</a>
-            <p>{v.data.sazetak}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul class="news-list">
+      {vijesti.map((v) => (
+        <li>
+          <time datetime={v.data.datum.toISOString()} class="muted small">{formatDatum(v.data.datum)}</time>
+          <a href={`/vijesti/${v.id}/`}>{v.data.naslov}</a>
+          <p class="muted">{v.data.sazetak}</p>
+        </li>
+      ))}
+    </ul>
   </section>
 </Base>
 
 <style>
-  .hero { background: var(--maple); }
-  .hero-inner {
-    display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-8);
-    align-items: center; padding-top: var(--space-12); padding-bottom: var(--space-12);
+  .hero { overflow: hidden; border-bottom: 1px solid var(--rule); }
+  .hero-grid {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-xl); align-items: center;
+    min-height: min(78vh, 720px); padding-top: var(--space-2xl); padding-bottom: var(--space-2xl);
   }
-  .hero .label { color: var(--ink); }
-  .hero :global(.tekst) { border-color: rgba(43,31,23,.25); max-width: 52ch; }
-  .hero :global(.tekst-redovi i), .hero :global(.tekst-opis span) { background: rgba(247,240,228,.55); }
-  .display :global(.tekst-inline) { color: rgba(43,31,23,.55); }
-  .display { font-size: clamp(36px, 5.5vw, 56px); line-height: 1.07; letter-spacing: -0.03em; font-weight: 800; }
-  .lead { font-size: 18px; max-width: 52ch; }
-  .more a { color: var(--ink); font-weight: 700; }
-  .actions { display: flex; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-6); }
-  .hero-mark { display: flex; justify-content: center; }
-  .hero-mark img {
-    width: min(320px, 80%);
-    background: var(--surface-100); border-radius: var(--radius-full); padding: 8px;
+  .display { font-size: var(--step-4); line-height: 0.92; margin-bottom: var(--space-lg); max-width: 12ch; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-top: var(--space-lg); }
+
+  .hero-board { position: relative; align-self: stretch; }
+  .hero-board svg {
+    position: absolute; top: 50%; left: 0;
+    width: min(760px, 140%); max-width: none;
+    transform: translateY(-50%);
   }
-  @media (max-width: 760px) {
-    .hero-inner { grid-template-columns: 1fr; }
-    .hero-mark { order: -1; justify-content: flex-start; }
-    .hero-mark img { width: 120px; }
+  .glide { animation: glide 1.6s var(--ease-out) 0.3s both; }
+  @keyframes glide {
+    from { transform: translate(70px, 112px); opacity: 0; }
+    30% { opacity: 1; }
+    to { transform: translate(0, 0); opacity: 1; }
+  }
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 0; padding-top: var(--space-lg); }
+    .hero-board { order: -1; height: 230px; overflow: hidden; margin: 0 calc(var(--gutter) * -1) var(--space-lg); }
+    .hero-board svg { width: 400px; top: -150px; left: auto; right: -90px; transform: none; }
   }
 
-  .section { padding-top: var(--space-12); }
-  .link-card { color: var(--ink); text-decoration: none; transition: transform .15s ease; }
-  .link-card h2 { margin-top: var(--space-2); }
-  .link-card p:last-child { margin-bottom: 0; color: var(--ink-muted); }
-  .link-card:hover { color: var(--ink); transform: translateY(-2px); box-shadow: inset 0 -4px 0 var(--walnut); }
-
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
-  @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; gap: var(--space-8); } }
-  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); }
-  .section-head h2 { margin-top: 0; }
-
-  .events, .news { list-style: none; padding: 0; margin: 0; }
-  .events li {
-    display: grid; grid-template-columns: 11.5em 1fr auto; gap: var(--space-4); align-items: baseline;
-    padding: var(--space-4) 0; border-top: 1px solid var(--hairline); margin: 0;
+  .next { padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); }
+  .next-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
+  .next-date { font-size: var(--step-4); color: var(--accent); margin: 0; }
+  .next-grid h2 { font-size: var(--step-3); margin-bottom: var(--space-xs); }
+  .next-opis { max-width: 52ch; }
+  .later { list-style: none; padding: 0; margin: var(--space-xl) 0 0; border-top: 1px solid var(--rule); }
+  .later li {
+    display: grid; grid-template-columns: 11rem minmax(0, 1fr) auto; gap: var(--space-md);
+    padding: var(--space-sm) 0; border-bottom: 1px solid var(--rule); margin: 0;
   }
-  .event-date { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .event-name { font-weight: 600; }
-  .tag {
-    font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--walnut); background: var(--surface-200); padding: 2px 8px; border-radius: var(--radius-sm);
+  .later-date { font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    .next-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+    .later li { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3xs) var(--space-sm); }
+    .later-date { grid-column: 1 / -1; }
   }
-  @media (max-width: 480px) { .events li { grid-template-columns: 1fr auto; } .event-date { grid-column: 1 / -1; } }
 
-  .news li { padding: var(--space-4) 0; border-top: 1px solid var(--hairline); margin: 0; }
-  .news time { display: block; font-size: 14px; color: var(--ink-muted); }
-  .news a { font-weight: 700; font-size: 18px; color: var(--ink); }
-  .news a:hover { color: var(--walnut); }
-  .news p { margin: var(--space-1) 0 0; color: var(--ink-muted); }
+  .index { padding-top: var(--space-md); padding-bottom: var(--space-2xl); }
+  .index-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-md);
+    align-items: baseline; padding: var(--space-md) 0; border-top: 1px solid var(--ink);
+    text-decoration: none;
+  }
+  .index-row:last-child { border-bottom: 1px solid var(--ink); }
+  .index-title {
+    font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); line-height: 1;
+    transition: color 0.2s var(--ease-out);
+  }
+  .index-title::after { content: ' →'; display: inline-block; transition: transform 0.25s var(--ease-out); }
+  .index-row:hover .index-title { color: var(--accent); }
+  .index-row:hover .index-title::after { transform: translateX(6px); }
+  .index-desc { color: var(--ink-2); }
+  @media (max-width: 640px) { .index-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); } }
+
+  .news { padding-bottom: var(--space-xl); }
+  .news-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); margin-bottom: var(--space-md); }
+  .news-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-xl); }
+  .news-list li { margin: 0; }
+  .news-list a { display: block; font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); line-height: 1.05; margin: var(--space-3xs) 0 var(--space-2xs); text-decoration: none; }
+  .news-list a:hover { color: var(--accent); }
 </style>

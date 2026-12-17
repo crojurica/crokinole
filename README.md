@@ -21,8 +21,8 @@ npm run build    # gotova stranica u mapi dist/
 | Podaci o udruzi (e-mail, OIB, adresa) i izbornik | `src/data/site.ts` |
 | Stranice | `src/pages/` |
 | Zajednički izgled (zaglavlje, podnožje) | `src/layouts/Base.astro` |
-| Boje, font, razmaci | `src/styles/global.css` |
-| Logotipi, šahovnica, font Inter | `public/img/`, `public/fonts/` |
+| Boje, fontovi, razmaci (vidi DESIGN.md) | `src/styles/global.css` |
+| Logotipi, šahovnica, fontovi | `public/img/`, `public/fonts/` |
 
 ## Kako dodati vijest
 
@@ -40,9 +40,10 @@ Tekst vijesti. **Podebljano**, [poveznica](/liga/), popisi s crticom...
 
 Dok vijest nije spremna, dodaj `skica: true` i neće se objaviti.
 
-## Vizualni identitet
+## Izgled
 
-Boje, font i logotipi preuzeti su iz sustava dizajna „Crokinole Hrvatska“. Logotipi se ne crtaju ponovo i ne mijenjaju — uvijek koristi gotove datoteke iz `public/img/`.
+Sustav dizajna weba (boje, fontovi, razmaci, pravila) opisan je u [DESIGN.md](DESIGN.md) i izrađen po pravilima [Impeccable](https://impeccable.style).
+Web namjerno ne slijedi tiskani identitet (Inter, krem podloga); zajednički je samo logotip, koji se ne mijenja: uvijek koristi gotove datoteke iz `public/img/`.
 
 ## Objava
 

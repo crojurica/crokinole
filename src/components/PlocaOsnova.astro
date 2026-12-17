@@ -27,16 +27,16 @@ const p = (r: number, deg: number) => {
 const cetvrtinaPath = `M${p(R.l10, 45)} L${p(R.vanjska, 45)} A${R.vanjska},${R.vanjska} 0 0,1 ${p(R.vanjska, 135)} L${p(R.l10, 135)} A${R.l10},${R.l10} 0 0,0 ${p(R.l10, 45)} Z`;
 ---
 <g class="ploca-osnova">
-  <circle r={R.okvir} fill="#6b4429" />
-  <circle r={R.jarak} fill="#3d2b1e" />
-  <circle r={R.rub} fill="#e2c08d" />
-  {cetvrtina && <path d={cetvrtinaPath} fill="#6b4429" opacity="0.16" />}
-  <g fill="none" stroke="#6b4429" stroke-width="1.6">
+  <circle r={R.okvir} class="b-rim" />
+  <circle r={R.jarak} class="b-ditch" />
+  <circle r={R.rub} class="b-wood" />
+  {cetvrtina && <path d={cetvrtinaPath} class="b-line-fill" opacity="0.16" />}
+  <g class="b-lines" fill="none" stroke-width="1.6">
     <circle r={R.l15} />
     <circle r={R.l10} />
     <circle r={R.vanjska} stroke-width="2.2" />
     {crte.map((c) => <line {...c} />)}
   </g>
-  {kocici.map((k) => <circle cx={k.x} cy={k.y} r="3.4" fill="#6b4429" />)}
-  <circle r={R.rupa} fill="#2b1f17" />
+  {kocici.map((k) => <circle cx={k.x} cy={k.y} r="3.4" class="b-line-fill" />)}
+  <circle r={R.rupa} class="b-hole" />
 </g>

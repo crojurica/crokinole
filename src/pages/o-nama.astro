@@ -4,47 +4,68 @@ import PageHead from '../components/PageHead.astro';
 import Tekst from '../components/Tekst.astro';
 ---
 <Base title="O nama">
-  <PageHead label="Udruga" title="O nama" />
-  <div class="container page-body">
-    <div class="story">
-      <blockquote>
-        <p><Tekst inline opis="Citat ili rečenica koja sažima priču" /></p>
-        <cite><Tekst inline opis="Tko je to rekao / kontekst" /></cite>
-      </blockquote>
+  <PageHead title="O nama" />
 
-      <div class="prose">
-        <h2>Kako je počelo</h2>
-        <Tekst opis="Priča o nastanku: prva ploča, druženja, druga ploča, ideja o udruzi i ligi (2–3 odlomka). Ton: prijateljski, bez imena." redova={8} />
+  <div class="wrap">
+    <blockquote class="quote">
+      <p><Tekst inline opis="Citat ili rečenica koja sažima priču" /></p>
+      <footer class="muted"><Tekst inline opis="Tko je to rekao ili u kojoj prilici" /></footer>
+    </blockquote>
+
+    <section class="row">
+      <h2>Kako je počelo</h2>
+      <div class="body">
+        <Tekst opis="Priča o nastanku: prva ploča, druženja, druga ploča, ideja o udruzi i ligi (2 do 3 odlomka). Ton prijateljski, bez imena." redova={8} />
       </div>
-    </div>
+    </section>
 
-    <div class="prose">
-      <h2>Što je crokinole?</h2>
-      <Tekst opis="Kratko o igri za nekoga tko je nikad nije vidio (3–4 rečenice), poveznica na Pravila igre" redova={4} />
+    <section class="row">
+      <h2>Što je crokinole</h2>
+      <div class="body">
+        <Tekst opis="Kratko o igri za nekoga tko je nikad nije vidio (3 do 4 rečenice)" redova={4} />
+        <a class="arrow-link" href="/pravila/">Pravila igre</a>
+      </div>
+    </section>
 
+    <section class="row">
       <h2>Što radimo</h2>
-      <Tekst opis="Ciljevi i aktivnosti udruge (popis od 3–5 stavki)" redova={4} />
+      <div class="body">
+        <Tekst opis="Ciljevi i aktivnosti udruge (popis od 3 do 5 stavki)" redova={4} />
+      </div>
+    </section>
 
+    <section class="row">
       <h2>Naš znak</h2>
-      <Tekst opis="Što znak predstavlja (može se preuzeti iz knjige znaka)" redova={3} />
+      <div class="body sign">
+        <img src="/img/csh-znak.svg" alt="Znak udruge: crokinole ploča odozgo, donja polovica je šahovnica" width="160" height="160" />
+        <Tekst opis="Što znak predstavlja (može se preuzeti iz knjige znaka)" redova={3} />
+      </div>
+    </section>
 
+    <section class="row">
       <h2>Udruga</h2>
-      <Tekst opis="Službeni podaci: status osnivanja, statut, tijela udruge" redova={2} />
-    </div>
+      <div class="body">
+        <Tekst opis="Službeni podaci: status osnivanja, statut, tijela udruge" redova={2} />
+      </div>
+    </section>
   </div>
 </Base>
 
 <style>
-  .story {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-12);
-    align-items: start; margin-bottom: var(--space-8);
+  .quote { margin: 0 0 var(--space-2xl); max-width: 22ch; }
+  .quote p { font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); line-height: 1; margin: 0 0 var(--space-sm); }
+  .quote footer { font-size: var(--step-0); }
+
+  .row {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-xl);
+    padding: var(--space-xl) 0; border-top: 1px solid var(--rule);
   }
-  .story .prose h2 { margin-top: 0; }
-  blockquote { margin: 0; background: var(--maple); border-radius: var(--radius-lg); padding: var(--space-8); }
-  blockquote p {
-    font-size: clamp(26px, 3.2vw, 36px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 var(--space-4);
+  .body { max-width: var(--measure); }
+  .sign { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-md); align-items: start; }
+  .sign img { width: 120px; }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+    .sign { grid-template-columns: 88px minmax(0, 1fr); }
+    .sign img { width: 88px; }
   }
-  blockquote p :global(.tekst-inline) { color: rgba(43,31,23,.55); }
-  blockquote cite { font-style: normal; font-size: 15px; }
-  @media (max-width: 760px) { .story { grid-template-columns: 1fr; gap: var(--space-6); } }
 </style>

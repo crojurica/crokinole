@@ -46,23 +46,23 @@ const { id, naslov, izvor, trajanje, jezik } = Astro.props;
     width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-lg); display: block;
   }
   .video-play {
-    cursor: pointer; font: inherit; color: var(--surface-100); text-align: left;
-    background: var(--ink); position: relative; overflow: hidden;
-    display: flex; align-items: flex-end; gap: var(--space-4); padding: var(--space-6);
+    cursor: pointer; font: inherit; color: var(--on-night); text-align: left;
+    background: var(--night); position: relative; overflow: hidden;
+    display: flex; align-items: flex-end; gap: var(--space-sm); padding: var(--space-md);
   }
-  .video-board { position: absolute; right: -12%; top: -30%; width: 75%; opacity: .9; pointer-events: none; }
+  .video-board { position: absolute; right: -14%; top: -34%; width: 72%; pointer-events: none; }
   .play, .video-text { position: relative; }
   .play {
-    flex: none; width: 64px; height: 64px; border-radius: var(--radius-full); background: var(--red-20);
-    position: relative; transition: transform .15s ease;
+    flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--accent);
+    transition: transform 0.2s var(--ease-out);
   }
   .play::after {
     content: ''; position: absolute; left: 25px; top: 19px;
-    border-left: 20px solid var(--surface-100); border-top: 13px solid transparent; border-bottom: 13px solid transparent;
+    border-left: 20px solid var(--on-night); border-top: 13px solid transparent; border-bottom: 13px solid transparent;
   }
-  .video-play:hover .play { transform: scale(1.08); }
-  .video-text { display: flex; flex-direction: column; gap: 2px; }
-  .video-text strong { font-size: 20px; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
-  .video-text span { color: #d9c7a8; font-size: 14px; }
-  figcaption { font-size: 14px; color: var(--ink-muted); margin-top: var(--space-2); }
+  .video-play:hover .play { transform: scale(1.06); }
+  .video-text { display: flex; flex-direction: column; gap: var(--space-3xs); }
+  .video-text strong { font-family: var(--font-display); font-size: var(--step-2); line-height: 1; }
+  .video-text span { color: var(--on-night-2); font-size: var(--step--1); }
+  figcaption { font-size: var(--step--1); color: var(--ink-2); margin-top: var(--space-2xs); }
 </style>

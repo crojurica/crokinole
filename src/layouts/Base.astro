@@ -14,6 +14,7 @@ const path = Astro.url.pathname;
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href.replace(/\/$/, ''));
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const izbornik = navigacija.slice(1);
 ---
 <!doctype html>
 <html lang="hr">
@@ -31,9 +32,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <link rel="canonical" href={canonical} />
     )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Inter-ExtraBold.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#f7f0e4" />
+    <link rel="preload" href="/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#fbfaf8" />
     {!skriveno && (
       <>
         <meta property="og:title" content={fullTitle} />
@@ -46,25 +47,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body>
     <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
     <header class="site-header">
-      <div class="container header-inner">
+      <div class="wrap bar">
         <a href="/" class="logo" aria-label={`${site.naziv}, naslovnica`}>
           <img src="/img/csh-logo-vodoravni.svg" alt={site.naziv} width="232" height="100" />
         </a>
-        <button class="menu-toggle" aria-expanded="false" aria-controls="glavni-izbornik">
-          <span class="menu-icon" aria-hidden="true"></span>
-          Izbornik
-        </button>
-        <nav id="glavni-izbornik" class="nav" aria-label="Glavni izbornik">
+        <button class="menu-toggle" aria-expanded="false" aria-controls="izbornik">Izbornik</button>
+        <nav id="izbornik" class="nav" aria-label="Glavni izbornik">
           <ul>
-            {navigacija.map((item) => (
-              <li>
-                <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.naziv}</a>
-              </li>
+            {izbornik.map((item) => (
+              <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.naziv}</a></li>
             ))}
           </ul>
         </nav>
       </div>
-      <div class="sahovnica" aria-hidden="true"></div>
     </header>
 
     <main id="sadrzaj">
@@ -72,31 +67,28 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
+      <div class="sahovnica" aria-hidden="true"></div>
+      <div class="wrap foot">
+        <div class="foot-brand">
           <img src="/img/csh-logo-vodoravni-negativ.svg" alt={site.naziv} width="232" height="100" />
           <p>{site.opis}</p>
         </div>
         <nav aria-label="Poveznice u podnožju">
-          <p class="label footer-label">Stranice</p>
           <ul>
-            {navigacija.slice(1).map((item) => <li><a href={item.href}>{item.naziv}</a></li>)}
+            {izbornik.map((item) => <li><a href={item.href}>{item.naziv}</a></li>)}
           </ul>
         </nav>
-        <div>
-          <p class="label footer-label">Kontakt</p>
-          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-          <p class="small">Udruga u osnivanju.{site.oib && ` OIB: ${site.oib}`}</p>
+        <div class="foot-contact">
+          <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+          <p>Udruga u osnivanju.{site.oib && ` OIB ${site.oib}.`}</p>
+          <p>© {new Date().getFullYear()} {site.naziv}</p>
         </div>
-      </div>
-      <div class="container footer-bottom">
-        <p>© {new Date().getFullYear()} {site.naziv}</p>
       </div>
     </footer>
 
     <script>
       const btn = document.querySelector<HTMLButtonElement>('.menu-toggle');
-      const nav = document.getElementById('glavni-izbornik');
+      const nav = document.getElementById('izbornik');
       btn?.addEventListener('click', () => {
         const open = btn.getAttribute('aria-expanded') === 'true';
         btn.setAttribute('aria-expanded', String(!open));
@@ -108,70 +100,65 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
 <style>
   .skip {
-    position: absolute; left: -9999px; top: 0;
-    background: var(--ink); color: var(--surface-100); padding: 8px 16px; z-index: 10;
+    position: absolute; left: -9999px; top: 0; z-index: 10;
+    background: var(--ink); color: var(--paper); padding: var(--space-2xs) var(--space-sm);
   }
-  .skip:focus { left: 16px; top: 16px; }
+  .skip:focus { left: var(--space-sm); top: var(--space-sm); }
 
-  .site-header { background: var(--surface-100); }
-  .header-inner {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: var(--space-6); padding-top: var(--space-4); padding-bottom: var(--space-4);
+  .site-header { border-bottom: 1px solid var(--rule); }
+  .bar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);
+    min-height: 76px;
   }
-  .logo img { width: 200px; height: auto; margin: -12px 0 -12px -8px; }
+  .logo { flex: none; }
+  .logo img { width: 180px; margin: -10px 0 -10px -8px; }
 
-  .nav ul { list-style: none; display: flex; gap: var(--space-1); margin: 0; padding: 0; flex-wrap: wrap; }
+  .nav ul { list-style: none; display: flex; gap: var(--space-md); margin: 0; padding: 0; }
   .nav li + li { margin-top: 0; }
   .nav a {
-    display: block; padding: 8px 12px; border-radius: var(--radius-md);
-    color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px;
+    display: block; padding: var(--space-2xs) 0; text-decoration: none;
+    font-weight: 700; color: var(--ink-2); transition: color 0.2s var(--ease-out);
   }
-  .nav a:hover { background: var(--surface-200); color: var(--ink); }
-  .nav a[aria-current='page'] { box-shadow: inset 0 -3px 0 var(--red-20); border-radius: 0; }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current='page'] {
+    color: var(--ink);
+    text-decoration: underline; text-decoration-color: var(--accent);
+    text-decoration-thickness: 3px; text-underline-offset: 10px;
+  }
 
   .menu-toggle {
-    display: none; align-items: center; gap: 8px;
-    font: inherit; font-weight: 700; color: var(--ink);
-    background: none; border: 2px solid var(--ink); border-radius: var(--radius-md);
-    padding: 8px 14px; cursor: pointer;
+    display: none; font: 700 var(--step-0) / 1 var(--font-text); color: var(--ink);
+    background: none; border: 1.5px solid var(--ink); border-radius: var(--radius);
+    min-height: 44px; padding: 0 var(--space-sm); cursor: pointer;
   }
-  .menu-icon, .menu-icon::before, .menu-icon::after {
-    display: block; width: 18px; height: 2px; background: var(--ink); position: relative;
-  }
-  .menu-icon::before, .menu-icon::after { content: ''; position: absolute; left: 0; }
-  .menu-icon::before { top: -6px; }
-  .menu-icon::after { top: 6px; }
+  .menu-toggle[aria-expanded='true'] { background: var(--ink); color: var(--paper); }
 
-  @media (max-width: 960px) {
-    .header-inner { flex-wrap: wrap; }
-    .menu-toggle { display: inline-flex; }
-    .nav { display: none; width: 100%; }
+  @media (max-width: 900px) {
+    .bar { flex-wrap: wrap; }
+    .menu-toggle { display: inline-block; }
+    .nav { display: none; width: 100%; padding-bottom: var(--space-sm); }
     .nav.open { display: block; }
-    .nav ul { flex-direction: column; padding-bottom: var(--space-4); }
-    .nav a { padding: 12px 8px; }
-    .nav a[aria-current='page'] { box-shadow: inset 4px 0 0 var(--red-20); padding-left: 16px; }
-    .logo img { width: 170px; }
+    .nav ul { flex-direction: column; gap: 0; }
+    .nav a { padding: var(--space-xs) 0; font-family: var(--font-display); font-size: var(--step-2); font-weight: 800; color: var(--ink); line-height: 1.1; }
+    .nav a[aria-current='page'] { text-decoration-thickness: 3px; text-underline-offset: 6px; }
+    .logo img { width: 156px; }
   }
 
-  .site-footer { background: var(--ink); color: var(--surface-200); margin-top: var(--space-12); }
-  .footer-inner {
-    display: grid; gap: var(--space-8);
-    grid-template-columns: 2fr 1fr 1fr;
-    padding-top: var(--space-12); padding-bottom: var(--space-8);
+  .site-footer { background: var(--night); color: var(--on-night); margin-top: var(--space-3xl); }
+  .sahovnica {
+    height: 12px; background-color: var(--on-night);
+    background-image: url('/img/sahovnica-plocica.svg'); background-size: 12px 12px; background-repeat: repeat-x;
   }
-  .footer-brand img { width: 220px; margin: -12px 0 var(--space-2) -8px; }
-  .footer-brand p { max-width: 40ch; color: #bfae98; }
-  .site-footer a { color: var(--surface-100); }
-  .site-footer a:hover { color: var(--maple); }
+  .foot {
+    display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-xl); padding-top: var(--space-2xl); padding-bottom: var(--space-2xl);
+  }
+  .foot-brand img { width: 200px; margin: -12px 0 var(--space-xs) -8px; }
+  .foot-brand p, .foot-contact p { color: var(--on-night-2); font-size: var(--step--1); max-width: 40ch; }
   .site-footer ul { list-style: none; padding: 0; margin: 0; }
-  .footer-label { color: var(--maple); margin-bottom: var(--space-4); }
-  .small { font-size: 14px; color: #bfae98; }
-  .footer-bottom {
-    border-top: 1px solid #43362b; padding-top: var(--space-4); padding-bottom: var(--space-6);
-    font-size: 14px; color: #bfae98;
-  }
-  .footer-bottom p { margin: 0; }
-  @media (max-width: 760px) {
-    .footer-inner { grid-template-columns: 1fr; }
-  }
+  .site-footer li + li { margin-top: var(--space-2xs); }
+  .site-footer a { color: var(--on-night); text-decoration-color: oklch(0.45 0.01 75); }
+  .site-footer a:hover { text-decoration-color: var(--on-night); }
+  .mail { display: inline-block; font-weight: 700; margin-bottom: var(--space-sm); }
+  @media (max-width: 760px) { .foot { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } }
 </style>
