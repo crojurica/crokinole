@@ -32,7 +32,7 @@ const dan = (iso: string) => {
         </div>
       </div>
       <div class="hero-board" aria-hidden="true">
-        <svg viewBox="-165 -165 330 330">
+        <svg viewBox="-165 -165 330 330" width="760" height="760" xmlns="http://www.w3.org/2000/svg">
           <PlocaOsnova />
           <Disk x={-58} y={-22} boja="protivnik" />
           <Disk x={34} y={-70} boja="protivnik" />
@@ -109,11 +109,13 @@ const dan = (iso: string) => {
   .display { font-size: var(--step-4); line-height: 1.04; margin-bottom: var(--space-lg); max-width: 12ch; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-top: var(--space-lg); }
 
-  .hero-board { position: relative; align-self: stretch; }
+  /* ploča u običnom toku (bez apsolutnog pozicioniranja), s izričitim omjerom:
+     neki preglednici SVG-u bez visine daju 0 ili 150 px pa ploča nestane */
+  .hero-board { min-width: 0; }
   .hero-board svg {
-    position: absolute; top: 50%; left: 0;
+    display: block;
     width: min(760px, 140%); max-width: none;
-    transform: translateY(-50%);
+    height: auto; aspect-ratio: 1 / 1;
   }
   .glide { animation: glide 1.6s var(--ease-out) 0.3s both; }
   @keyframes glide {
@@ -124,7 +126,7 @@ const dan = (iso: string) => {
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 0; padding-top: var(--space-lg); }
     .hero-board { order: -1; display: flex; justify-content: flex-end; margin: 0 calc(var(--gutter) * -1) var(--space-lg) 0; }
-    .hero-board svg { position: static; width: min(440px, 82vw); transform: translateX(14%); }
+    .hero-board svg { width: min(440px, 82vw); transform: translateX(14%); }
   }
 
   .next { padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); }
