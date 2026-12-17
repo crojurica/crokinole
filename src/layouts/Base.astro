@@ -5,9 +5,10 @@ import { site, navigacija } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  skriveno?: boolean; // stranica dostupna samo preko linka: ne indeksira se i ne šalje adresu dalje
 }
 
-const { title, description = site.opis } = Astro.props;
+const { title, description = site.opis, skriveno = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.naziv}` : site.naziv;
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
@@ -21,15 +22,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {skriveno ? (
+      <>
+        <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+        <meta name="referrer" content="no-referrer" />
+      </>
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Inter-ExtraBold.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#f7f0e4" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="hr_HR" />
+    {!skriveno && (
+      <>
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="hr_HR" />
+      </>
+    )}
   </head>
   <body>
     <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>

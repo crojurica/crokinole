@@ -1,38 +1,50 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import Tekst from '../components/Tekst.astro';
 ---
-<Base title="O nama" description="Crokinole Hrvatska je udruga koja okuplja igrače crokinolea u Hrvatskoj.">
-  <PageHead
-    label="Udruga"
-    title="O nama"
-    lead="Crokinole Hrvatska okuplja sve koji vole crokinole — od onih koji su ploču tek ugledali do onih koji ciljaju dvadeseticu iz svakog položaja."
-  />
-  <div class="container page-body prose">
-    <h2>Što je crokinole?</h2>
-    <p>
-      Crokinole je društvena igra spretnosti porijeklom iz Kanade. Igra se na okrugloj drvenoj ploči:
-      igrači prstom odapinju drvene diskove prema središtu, pokušavaju skupiti što više bodova
-      i izbaciti protivnikove diskove s ploče. Pravila se nauče u pet minuta, a igra se uči cijeli život.
-    </p>
+<Base title="O nama">
+  <PageHead label="Udruga" title="O nama" />
+  <div class="container page-body">
+    <div class="story">
+      <blockquote>
+        <p><Tekst inline opis="Citat ili rečenica koja sažima priču" /></p>
+        <cite><Tekst inline opis="Tko je to rekao / kontekst" /></cite>
+      </blockquote>
 
-    <h2>Što radimo</h2>
-    <ul>
-      <li>organiziramo tjednu ligu i turnire za pojedince i parove;</li>
-      <li>uvodimo nove igrače u igru i pravila;</li>
-      <li>igramo prema službenim pravilima međunarodne zajednice (NCA) kako bi se naši igrači mogli natjecati i vani;</li>
-      <li>povezujemo igrače, klubove i mjesta na kojima se crokinole igra.</li>
-    </ul>
+      <div class="prose">
+        <h2>Kako je počelo</h2>
+        <Tekst opis="Priča o nastanku: prva ploča, druženja, druga ploča, ideja o udruzi i ligi (2–3 odlomka). Ton: prijateljski, bez imena." redova={8} />
+      </div>
+    </div>
 
-    <h2>Naš znak</h2>
-    <p>
-      Znak udruge je crokinole ploča gledana odozgo. Gornja polovica je javorova ploča sa zonama i kočićima,
-      donja polovica je šahovnica, a rupa od 20 bodova sjedi točno na liniji gdje se igra i Hrvatska susreću.
-    </p>
+    <div class="prose">
+      <h2>Što je crokinole?</h2>
+      <Tekst opis="Kratko o igri za nekoga tko je nikad nije vidio (3–4 rečenice), poveznica na Pravila igre" redova={4} />
 
-    <div class="note">
-      <p><strong>Udruga je u osnivanju.</strong> Statut, tijela udruge i podaci za upis u Registar udruga
-      bit će objavljeni ovdje nakon osnivačke skupštine i upisa.</p>
+      <h2>Što radimo</h2>
+      <Tekst opis="Ciljevi i aktivnosti udruge (popis od 3–5 stavki)" redova={4} />
+
+      <h2>Naš znak</h2>
+      <Tekst opis="Što znak predstavlja (može se preuzeti iz knjige znaka)" redova={3} />
+
+      <h2>Udruga</h2>
+      <Tekst opis="Službeni podaci: status osnivanja, statut, tijela udruge" redova={2} />
     </div>
   </div>
 </Base>
+
+<style>
+  .story {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-12);
+    align-items: start; margin-bottom: var(--space-8);
+  }
+  .story .prose h2 { margin-top: 0; }
+  blockquote { margin: 0; background: var(--maple); border-radius: var(--radius-lg); padding: var(--space-8); }
+  blockquote p {
+    font-size: clamp(26px, 3.2vw, 36px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 var(--space-4);
+  }
+  blockquote p :global(.tekst-inline) { color: rgba(43,31,23,.55); }
+  blockquote cite { font-style: normal; font-size: 15px; }
+  @media (max-width: 760px) { .story { grid-template-columns: 1fr; gap: var(--space-6); } }
+</style>
