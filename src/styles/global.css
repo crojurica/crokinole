@@ -57,6 +57,26 @@
   color-scheme: light;
 }
 
+/* za starije preglednike bez OKLCH podrške: iste boje u HEX zapisu */
+@supports not (color: oklch(0 0 0)) {
+  :root {
+    --paper: #fbfaf8;
+    --surface: #f3f1ed;
+    --rule: #d6d4d0;
+    --ink: #221b18;
+    --ink-2: #5e5652;
+    --accent: #ba362e;
+    --accent-strong: #9e231e;
+    --night: #1d1713;
+    --on-night: #f0eeeb;
+    --on-night-2: #b5b0aa;
+    --wood: #e4c191;
+    --wood-line: #744931;
+    --wood-rim: #68432f;
+    --wood-ditch: #3c291e;
+  }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 
