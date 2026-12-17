@@ -106,7 +106,7 @@ const dan = (iso: string) => {
     gap: var(--space-xl); align-items: center;
     min-height: min(78vh, 720px); padding-top: var(--space-2xl); padding-bottom: var(--space-2xl);
   }
-  .display { font-size: var(--step-4); line-height: 0.95; margin-bottom: var(--space-lg); max-width: 12ch; }
+  .display { font-size: var(--step-4); line-height: 1.04; margin-bottom: var(--space-lg); max-width: 12ch; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-top: var(--space-lg); }
 
   .hero-board { position: relative; align-self: stretch; }
@@ -123,8 +123,8 @@ const dan = (iso: string) => {
   }
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 0; padding-top: var(--space-lg); }
-    .hero-board { order: -1; height: 230px; overflow: hidden; margin: 0 calc(var(--gutter) * -1) var(--space-lg); }
-    .hero-board svg { width: 400px; top: -150px; left: auto; right: -90px; transform: none; }
+    .hero-board { order: -1; display: flex; justify-content: flex-end; margin: 0 calc(var(--gutter) * -1) var(--space-lg) 0; }
+    .hero-board svg { position: static; width: min(440px, 82vw); transform: translateX(14%); }
   }
 
   .next { padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); }
