@@ -1,0 +1,35 @@
+---
+// Oznaka mjesta za tekst koji tek treba napisati.
+// Kad je tekst gotov, zamijeni cijeli <Tekst ... /> pravim tekstom.
+interface Props {
+  opis: string;      // što ovdje ide (smjernica za pisanje)
+  redova?: number;   // približna duljina, za izgled
+  inline?: boolean;  // kratka oznaka u retku (npr. u naslovu)
+}
+const { opis, redova = 3, inline = false } = Astro.props;
+const sirine = [100, 94, 97, 88, 92, 70];
+---
+{inline ? (
+  <span class="tekst-inline" title="Tekst u pripremi">{opis}</span>
+) : (
+  <div class="tekst" role="note" aria-label={`Tekst u pripremi: ${opis}`}>
+    <p class="tekst-opis">Tekst u pripremi: {opis}</p>
+    <div class="tekst-redovi" aria-hidden="true">
+      {Array.from({ length: redova }, (_, i) => (
+        <i style={`width:${i === redova - 1 ? 60 : sirine[i % sirine.length]}%`}></i>
+      ))}
+    </div>
+  </div>
+)}
+
+<style>
+  .tekst {
+    max-width: var(--measure);
+    border: 1.5px dashed var(--rule); border-radius: var(--radius);
+    padding: var(--space-sm); margin: 0 0 var(--space-sm);
+  }
+  .tekst-opis { margin: 0 0 var(--space-xs); font-size: var(--step--1); color: var(--ink-2); }
+  .tekst-redovi { display: grid; gap: var(--space-2xs); }
+  .tekst-redovi i { display: block; height: 8px; border-radius: 4px; background: var(--surface); }
+  .tekst-inline { color: var(--ink-2); background: var(--surface); padding: 0 0.15em; border-radius: 2px; }
+</style>

@@ -1,38 +1,41 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import Tekst from '../components/Tekst.astro';
 import { site } from '../data/site';
 ---
-<Base title="Kontakt i učlanjenje" description="Kontaktiraj udrugu Crokinole Hrvatska ili se učlani.">
-  <PageHead
-    label="Pridruži se"
-    title="Kontakt i učlanjenje"
-    lead="Najlakši početak je doći na liga večer i odigrati koju partiju. Ploče i diskove imamo."
-  />
-  <div class="container page-body two">
-    <section class="card">
+<Base title="Kontakt i učlanjenje">
+  <PageHead title="Kontakt i učlanjenje">
+    <div class="intro"><Tekst opis="Uvod: kako najlakše doći i probati igru (1 do 2 rečenice)" redova={2} /></div>
+  </PageHead>
+
+  <div class="wrap cols">
+    <section>
       <h2>Javi nam se</h2>
-      <p>Pitanja o igri, ligi, turnirima ili suradnji šalji na:</p>
-      <p class="email"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <Tekst opis="S čime nam se ljudi mogu javiti (1 rečenica)" redova={1} />
+      <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
     </section>
 
-    <section class="card">
+    <section>
       <h2>Učlanjenje</h2>
-      <p>Član udruge može postati svatko tko voli crokinole. Za učlanjenje treba ispuniti pristupnicu.</p>
-      <ol>
-        <li>Dođi na liga večer ili nam se javi e-mailom.</li>
-        <li>Ispuni pristupnicu.</li>
-        <li>Dobit ćeš člansku iskaznicu i obavijesti o događanjima.</li>
-      </ol>
-      <p class="muted">Pristupnicu i iznos članarine objavit ćemo nakon upisa udruge u Registar udruga.</p>
+      <Tekst opis="Tko može postati član, članarina, što članstvo donosi (liga je za članove besplatna)" redova={3} />
+      <Tekst opis="Koraci učlanjenja (pristupnica, iskaznica)" redova={3} />
     </section>
   </div>
 </Base>
 
 <style>
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; }
-  .two h2 { margin-top: 0; }
-  .email { font-size: 22px; font-weight: 700; }
-  .muted { color: var(--ink-muted); font-size: 14px; margin: 0; }
-  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .intro { margin-top: var(--space-md); }
+  .cols {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl);
+    padding-top: var(--space-xl); border-top: 1px solid var(--rule);
+  }
+  .cols h2 { margin-bottom: var(--space-md); }
+  .mail {
+    display: inline-block; margin-top: var(--space-xs);
+    font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); line-height: 1;
+    overflow-wrap: anywhere; text-decoration-color: var(--accent);
+  }
+  .mail:hover { color: var(--accent); }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); } }
 </style>

@@ -8,14 +8,16 @@ const vijesti = (await getCollection('vijesti', ({ data }) => !data.skica))
   .sort((a, b) => b.data.datum.valueOf() - a.data.datum.valueOf());
 ---
 <Base title="Vijesti" description="Vijesti i obavijesti udruge Crokinole Hrvatska.">
-  <PageHead label="Obavijesti" title="Vijesti" />
-  <div class="container page-body">
+  <PageHead title="Vijesti" />
+  <div class="wrap">
     <ul class="list">
       {vijesti.map((v) => (
         <li>
-          <time datetime={v.data.datum.toISOString()}>{formatDatum(v.data.datum)}</time>
-          <h2><a href={`/vijesti/${v.id}/`}>{v.data.naslov}</a></h2>
-          <p>{v.data.sazetak}</p>
+          <time datetime={v.data.datum.toISOString()} class="muted">{formatDatum(v.data.datum)}</time>
+          <div>
+            <h2><a href={`/vijesti/${v.id}/`}>{v.data.naslov}</a></h2>
+            <p class="muted">{v.data.sazetak}</p>
+          </div>
         </li>
       ))}
     </ul>
@@ -23,11 +25,15 @@ const vijesti = (await getCollection('vijesti', ({ data }) => !data.skica))
 </Base>
 
 <style>
-  .list { list-style: none; padding: 0; margin: 0; max-width: 760px; }
-  .list li { padding: var(--space-6) 0; border-top: 1px solid var(--hairline); margin: 0; }
-  time { font-size: 14px; color: var(--ink-muted); }
-  h2 { margin: var(--space-1) 0 var(--space-2); }
-  h2 a { color: var(--ink); text-decoration: none; }
-  h2 a:hover { color: var(--walnut); text-decoration: underline; }
-  p { margin: 0; color: var(--ink-muted); }
+  .list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
+  .list li {
+    display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-xl);
+    padding: var(--space-lg) 0; border-bottom: 1px solid var(--rule); margin: 0;
+  }
+  time { font-weight: 700; padding-top: 0.4em; }
+  h2 { margin-bottom: var(--space-2xs); }
+  h2 a { text-decoration: none; }
+  h2 a:hover { color: var(--accent); }
+  .list p { max-width: var(--measure); margin: 0; }
+  @media (max-width: 640px) { .list li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); } }
 </style>

@@ -1,0 +1,16 @@
+---
+// Disk na shemi. "ti" = tamni disk, "protivnik" = svijetli disk.
+interface Props {
+  x: number;
+  y: number;
+  boja: 'ti' | 'protivnik';
+  id?: string;
+  opacity?: number;
+}
+const { x, y, boja, id, opacity } = Astro.props;
+---
+<g id={id} transform={`translate(${x} ${y})`} opacity={opacity}>
+  <circle r="6.4" class={`d-${boja}`} stroke-width="1.4" />
+  <circle r="3.2" fill="none" class={`d-${boja}-ring`} stroke-width="0.8" />
+  <slot />
+</g>

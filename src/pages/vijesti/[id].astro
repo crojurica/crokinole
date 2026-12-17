@@ -12,11 +12,11 @@ const { v } = Astro.props;
 const { Content } = await render(v);
 ---
 <Base title={v.data.naslov} description={v.data.sazetak}>
-  <article class="container page-body">
-    <header class="page-head">
-      <p class="label"><a href="/vijesti/">Vijesti</a></p>
+  <article class="wrap">
+    <header class="head">
+      <a class="arrow-back small" href="/vijesti/">Sve vijesti</a>
       <h1>{v.data.naslov}</h1>
-      <time datetime={v.data.datum.toISOString()}>{formatDatum(v.data.datum)}</time>
+      <time class="muted" datetime={v.data.datum.toISOString()}>{formatDatum(v.data.datum)}</time>
     </header>
     <div class="prose body">
       <Content />
@@ -25,8 +25,10 @@ const { Content } = await render(v);
 </Base>
 
 <style>
-  .page-head { padding-bottom: var(--space-4); }
-  .label a { color: inherit; text-decoration: none; }
-  time { color: var(--ink-muted); }
-  .body { font-size: 18px; line-height: 1.6; }
+  .head { padding: var(--space-xl) 0 var(--space-lg); max-width: 24ch; }
+  .arrow-back { display: inline-block; font-weight: 700; text-decoration: none; margin-bottom: var(--space-md); color: var(--ink-2); }
+  .arrow-back::before { content: '← '; }
+  .arrow-back:hover { color: var(--accent); }
+  h1 { margin-bottom: var(--space-sm); }
+  .body { font-size: var(--step-1); line-height: 1.55; }
 </style>

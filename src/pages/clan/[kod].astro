@@ -1,0 +1,199 @@
+---
+// Profil člana. Dostupan samo preko tajnog linka /clan/<kod>/:
+// nigdje se ne povezuje, nije u popisima ni u karti stranice, a tražilicama je zabranjeno indeksiranje.
+import Base from '../../layouts/Base.astro';
+import { ucitajProfile, primjerPodaci, NAJBOLJIH, type Profil } from '../../lib/liga';
+
+export function getStaticPaths() {
+  return ucitajProfile().map((p) => ({ params: { kod: p.kod }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: Profil };
+const pojedinacne = p.povijest.filter((v) => v.tip === 'Singles');
+const parovi = p.povijest.filter((v) => v.tip !== 'Singles');
+const doMastersa = Math.max(0, p.mastersPrag - p.veceri);
+const mastersPostotak = Math.min(100, Math.round((p.veceri / p.mastersPrag) * 100));
+const pobjeda = (n: number) => (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'pobjede' : 'pobjeda');
+const dec = (n: number, d = 2) => n.toFixed(d).replace('.', ',');
+const kratko = (iso: string) => `${+iso.slice(8, 10)}. ${+iso.slice(5, 7)}. ${iso.slice(0, 4)}.`;
+const dm = (iso: string) => `${+iso.slice(8, 10)}. ${+iso.slice(5, 7)}.`;
+const visina = (lp: number) => Math.max(6, Math.round(((lp - 18) / 32) * 100)); // 20 → 6 %, 50 → 100 %
+---
+<Base title={p.ime} skriveno>
+  <header class="wrap head">
+    <h1>{p.ime}</h1>
+    <p class="muted">Liga 2027{primjerPodaci && ', primjer s izmišljenim podacima'}</p>
+  </header>
+
+  <div class="wrap">
+    {p.veceri === 0 ? (
+      <section class="empty">
+        <h2>Još nema odigranih kola</h2>
+        <p class="muted">Statistika se pojavljuje ovdje nakon tvog prvog kola lige.</p>
+      </section>
+    ) : (
+      <>
+        <section class="summary" aria-label="Sažetak sezone">
+          <div class="rank">
+            <p class="figure big">{p.poredak ? `${p.poredak}.` : '–'}</p>
+            <p class="muted">mjesto od {p.brojIgraca} igrača</p>
+          </div>
+          <dl class="facts">
+            <div><dt>Bodovi lige</dt><dd class="figure">{p.bodoviLige18}</dd><dd class="note">{NAJBOLJIH} najboljih kola{p.bodoviLigeSve !== p.bodoviLige18 && `, ukupno ${p.bodoviLigeSve}`}</dd></div>
+            <div><dt>Kola</dt><dd class="figure">{p.veceri}</dd><dd class="note">{p.pobjedeVeceri} {pobjeda(p.pobjedeVeceri)}, {p.postolja} na postolju</dd></div>
+            <div><dt>Najbolje mjesto</dt><dd class="figure">{p.najboljeMjesto ? `${p.najboljeMjesto}.` : '–'}</dd><dd class="note">prosjek {p.prosjecnoMjesto ? dec(p.prosjecnoMjesto, 1) : '–'}</dd></div>
+          </dl>
+        </section>
+
+        <section class="masters" aria-label="Uvjet za Masters">
+          <p>
+            <strong>Masters:</strong>{' '}
+            {p.mastersUvjet
+              ? <span>uvjet je ispunjen, odigrano {p.veceri} pojedinačnih kola.</span>
+              : <span>još {doMastersa} {doMastersa === 1 ? 'kolo' : 'kola'} do uvjeta od {p.mastersPrag} pojedinačnih kola.</span>}
+          </p>
+          <div class="meter" role="progressbar" aria-valuemin={0} aria-valuemax={p.mastersPrag} aria-valuenow={Math.min(p.veceri, p.mastersPrag)} aria-label="Odigrana kola prema uvjetu za Masters">
+            <span style={`transform:scaleX(${mastersPostotak / 100})`}></span>
+          </div>
+          <p class="meter-num figure">{Math.min(p.veceri, p.mastersPrag)}/{p.mastersPrag}</p>
+        </section>
+
+        <section class="section">
+          <h2>Igre</h2>
+          <dl class="stats">
+            <div><dt>Igre</dt><dd>{p.igre}</dd></div>
+            <div><dt>Pobjede, neriješeno, porazi</dt><dd>{p.pobjede} · {p.nerijeseno} · {p.porazi}</dd></div>
+            <div><dt>Postotak pobjeda</dt><dd>{Math.round(p.postotakPobjeda)} %</dd></div>
+            <div><dt>Bodovi po igri</dt><dd>{dec(p.bodoviPoIgri)}</dd></div>
+            <div><dt>Dvadesetice</dt><dd>{p.dvadesetice}</dd></div>
+            <div><dt>Dvadesetice po igri</dt><dd>{dec(p.dvadeseticePoIgri)}</dd></div>
+          </dl>
+        </section>
+
+        <section class="section">
+          <h2>Bodovi po kolima</h2>
+          <p class="muted small legend">
+            <span><i class="sw win"></i>pobjeda u kolu</span>
+            <span><i class="sw in"></i>ulazi u {NAJBOLJIH} najboljih</span>
+            <span><i class="sw out"></i>ne ulazi</span>
+          </p>
+          <div class="bars" aria-hidden="true">
+            {pojedinacne.map((v) => (
+              <div class={`bar${v.uNajboljih18 ? '' : ' out'}${v.mjesto === 1 ? ' win' : ''}`} title={`${kratko(v.datum)}: ${v.mjesto}. mjesto, ${v.bodoviLige} bodova`}>
+                <span class="bar-num">{v.bodoviLige}</span>
+                <span class="bar-fill" style={`height:${visina(v.bodoviLige)}%`}></span>
+                <span class="bar-date">{dm(v.datum)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Rezultati po kolima</h2>
+          <div class="scroll-x">
+            <table class="history">
+              <thead>
+                <tr>
+                  <th>Datum</th><th class="num">Mjesto</th><th class="num">Bodovi</th>
+                  <th class="num">P · N · I</th><th class="num wide">Bodovi u igrama</th><th class="num">20</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...pojedinacne].reverse().map((v) => (
+                  <tr class={v.uNajboljih18 ? '' : 'out'}>
+                    <td class="date">{kratko(v.datum)}</td>
+                    <td class={`num place${v.mjesto === 1 ? ' win' : ''}`}>{v.mjesto}.</td>
+                    <td class="num">{v.bodoviLige}</td>
+                    <td class="num">{v.pobjede} · {v.nerijeseno} · {v.porazi}</td>
+                    <td class="num wide">{v.bodovi}</td>
+                    <td class="num">{v.dvadesetice}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="muted small">Bodovi su bodovi lige za plasman. P · N · I su pobjede, neriješene i izgubljene igre. Sivi redovi ne ulaze u zbroj {NAJBOLJIH} najboljih kola.</p>
+        </section>
+
+        {p.paroviVeceri > 0 && (
+          <section class="section">
+            <h2>Parovi</h2>
+            <dl class="stats">
+              <div><dt>Kola u parovima</dt><dd>{p.paroviVeceri}</dd></div>
+              <div><dt>Pobjede</dt><dd>{p.paroviPobjede}</dd></div>
+              <div><dt>Bodovi lige parova</dt><dd>{p.paroviBodovi}</dd></div>
+            </dl>
+            {parovi.length > 0 && (
+              <ul class="muted">
+                {parovi.map((v) => <li>{kratko(v.datum)}: {v.mjesto}. mjesto, {v.bodoviLige} bodova</li>)}
+              </ul>
+            )}
+          </section>
+        )}
+      </>
+    )}
+  </div>
+</Base>
+
+<style>
+  .head { padding-top: var(--space-2xl); padding-bottom: var(--space-lg); }
+  .head h1 { margin-bottom: var(--space-2xs); }
+
+  .summary {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2xl);
+    align-items: end; padding: var(--space-lg) 0 var(--space-xl); border-top: 1px solid var(--ink);
+  }
+  .big { font-size: clamp(6rem, 4rem + 9vw, 11rem); color: var(--accent); margin: 0; }
+  .rank p:last-child { margin: var(--space-2xs) 0 0; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin: 0; }
+  .facts dt { font-weight: 700; color: var(--ink-2); font-size: var(--step--1); }
+  .facts dd { margin: 0; }
+  .facts .figure { font-size: var(--step-3); margin: var(--space-3xs) 0; }
+  .facts .note { color: var(--ink-2); font-size: var(--step--1); }
+  @media (max-width: 760px) {
+    .summary { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .masters {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 320px) auto; gap: var(--space-md);
+    align-items: center; padding: var(--space-md) 0 var(--space-xl);
+  }
+  .masters p { margin: 0; }
+  .meter { height: 8px; background: var(--surface); border-radius: 4px; overflow: hidden; }
+  .meter span { display: block; height: 100%; background: var(--ink); transform-origin: left; }
+  .meter-num { font-size: var(--step-1); }
+  @media (max-width: 640px) { .masters { grid-template-columns: minmax(0, 1fr) auto; } .masters > p:first-child { grid-column: 1 / -1; } }
+
+  .section h2 { margin-bottom: var(--space-md); }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-lg); margin: 0; }
+  .stats div { padding: var(--space-sm) 0; border-top: 1px solid var(--rule); }
+  .stats dt { font-size: var(--step--1); color: var(--ink-2); }
+  .stats dd { margin: var(--space-3xs) 0 0; font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); line-height: 1; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: var(--space-2xs); vertical-align: -1px; }
+  .sw.win { background: var(--accent); }
+  .sw.in { background: var(--ink); }
+  .sw.out { background: var(--rule); }
+  .bars {
+    display: flex; align-items: flex-end; gap: var(--space-2xs); height: 220px;
+    padding-top: var(--space-sm); border-bottom: 1px solid var(--ink); overflow-x: auto;
+  }
+  .bar { flex: 1 0 32px; max-width: 56px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--space-3xs); }
+  .bar-fill { width: 100%; background: var(--ink); border-radius: 2px 2px 0 0; min-height: 4px; }
+  .bar.win .bar-fill { background: var(--accent); }
+  .bar.out .bar-fill { background: var(--rule); }
+  .bar-num { font-size: var(--step--1); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar-date { font-size: 12px; color: var(--ink-2); white-space: nowrap; padding-bottom: var(--space-3xs); }
+
+  .history { min-width: 420px; }
+  .date { white-space: nowrap; }
+  .place { font-weight: 700; }
+  .place.win { color: var(--accent); }
+  tr.out td { color: var(--ink-2); }
+  @media (max-width: 560px) { .wide { display: none; } .history { min-width: 0; } }
+
+  .empty { padding: var(--space-xl) 0; border-top: 1px solid var(--ink); }
+</style>
